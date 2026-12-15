@@ -595,10 +595,10 @@
         <i class="fa-solid fa-lock"></i>
       </div>
       <h3 class="text-2xl font-bold text-chocolate">Área da Naty</h3>
-      <p class="text-xs text-chocolate-light mt-1">Digite o PIN de acesso para gerenciar catálogo, fotos e agendamentos (Padrão: <strong>1234</strong>).</p>
+      <p class="text-xs text-chocolate-light mt-1">Digite seu PIN de acesso administrativo.</p>
 
       <form onsubmit="verifyPinSubmit(event)" class="mt-5 space-y-4">
-        <input type="password" id="pinInputField" maxlength="8" inputmode="numeric" placeholder="••••" required
+        <input type="password" id="pinInputField" maxlength="6" inputmode="numeric" placeholder="••••" autocomplete="off" required
           class="w-full text-center tracking-[0.5em] text-xl font-bold px-4 py-3.5 rounded-2xl bg-white border border-champagne/50 text-chocolate focus:outline-none focus:border-rosewood" />
         <p id="pinErrorText" class="text-xs text-red-600 font-semibold hidden">PIN incorreto. Tente novamente.</p>
         <div class="flex gap-2.5">
@@ -887,12 +887,18 @@
               </div>
 
               <div class="md:col-span-2 pt-2 border-t border-champagne/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-3">
                   <label class="flex items-center gap-2 cursor-pointer">
                     <input type="checkbox" id="setPinEnabled" class="accent-rosewood w-4 h-4" />
                     <span class="text-xs font-bold text-chocolate">Exigir PIN ao abrir Área da Naty</span>
                   </label>
-                  <input type="text" id="setPinValue" maxlength="8" placeholder="PIN (ex: 1234)" class="w-28 px-3 py-1.5 rounded-xl bg-ivory border border-champagne/40 text-xs font-bold text-center" />
+                  <div class="relative flex items-center">
+                    <input type="password" id="setPinValue" maxlength="6" inputmode="numeric" autocomplete="new-password" placeholder="Digite um novo PIN (4 a 6 dígitos)"
+                      class="w-56 pl-3 pr-9 py-1.5 rounded-xl bg-ivory border border-champagne/40 text-xs font-bold tracking-widest text-chocolate focus:outline-none focus:border-rosewood" />
+                    <button type="button" onclick="toggleSettingsPinVisibility()" class="absolute right-2.5 text-chocolate-muted hover:text-rosewood text-xs" title="Mostrar ou ocultar PIN">
+                      <i id="setPinEyeIcon" class="fa-regular fa-eye"></i>
+                    </button>
+                  </div>
                 </div>
 
                 <button type="submit" class="btn-champagne px-6 py-3 rounded-xl text-white text-xs sm:text-sm font-semibold">
@@ -2115,11 +2121,30 @@
       document.getElementById("setMinDays").value = appSettings.minLeadDays;
       document.getElementById("setDepositPercent").value = appSettings.depositPercent;
       document.getElementById("setPinEnabled").checked = appSettings.pinEnabled;
-      document.getElementById("setPinValue").value = appSettings.pinCode;
+      const pinField = document.getElementById("setPinValue");
+      pinField.value = appSettings.pinCode;
+      pinField.type = "password";
+      const eyeIcon = document.getElementById("setPinEyeIcon");
+      if (eyeIcon) eyeIcon.className = "fa-regular fa-eye";
+    }
+
+    function toggleSettingsPinVisibility() {
+      const pinField = document.getElementById("setPinValue");
+      const eyeIcon = document.getElementById("setPinEyeIcon");
+      if (pinField.type === "password") {
+        pinField.type = "text";
+        eyeIcon.className = "fa-regular fa-eye-slash";
+      } else {
+        pinField.type = "password";
+        eyeIcon.className = "fa-regular fa-eye";
+      }
     }
 
     function handleSettingsSubmit(e) {
       e.preventDefault();
+      const rawPin = document.getElementById("setPinValue").value.trim();
+      const validPin = rawPin.length >= 4 ? rawPin : appSettings.pinCode;
+
       appSettings = {
         brandName: document.getElementById("setBrandName").value.trim() || "Naty Doces",
         whatsapp: document.getElementById("setWhatsapp").value.replace(/\D/g, "") || "5587992070214",
@@ -2128,7 +2153,7 @@
         minLeadDays: parseInt(document.getElementById("setMinDays").value, 10) || 0,
         depositPercent: parseInt(document.getElementById("setDepositPercent").value, 10) || 50,
         pinEnabled: document.getElementById("setPinEnabled").checked,
-        pinCode: document.getElementById("setPinValue").value.trim() || "1234"
+        pinCode: validPin
       };
 
       localStorage.setItem("natydoces_settings", JSON.stringify(appSettings));
